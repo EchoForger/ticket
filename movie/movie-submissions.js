@@ -71,7 +71,9 @@ async function withButtons(buttons, status, work) {
 async function start() {
   const { createClient } = await import(SDK);
   const client = createClient(cloud.dataset.url, cloud.dataset.key);
-  void import('../watchlist.js?v=1').then(({ startWatchlist }) => startWatchlist(client)).catch(() => {});
+  if (cloud.dataset.catalogManaged !== 'true') {
+    void import('../watchlist.js?v=1').then(({ startWatchlist }) => startWatchlist(client)).catch(() => {});
+  }
   const rpc = async (name, params) => {
     const { data, error } = await client.rpc(name, params);
     if (error) throw error;
