@@ -14,11 +14,13 @@ h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,68px);font-weight:400;marg
 .card-main{min-width:0}.card-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px}.card-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.card-actions .ui-button{padding:6px 10px;font-size:13px}.ui-button.danger{border-color:#6d343b;color:#ffaaaa}.ui-button.danger:hover{background:#3a171c}.wizard textarea{width:100%;min-height:110px;resize:vertical;padding:12px;border:1px solid #344150;border-radius:9px;background:#0b1118;color:white;font:inherit}.action-status{margin:12px 0;color:#ffb5b5;min-height:20px}
 .list-heading{display:flex;align-items:center;justify-content:space-between;gap:18px}.list-heading h1{margin-bottom:8px}.list-heading h2{margin:4px 0 6px}.list-heading>.ui-button{flex:0 0 auto}
 @media(max-width:650px){.wrap{padding:22px 12px 48px}.card{grid-template-columns:68px 1fr}.poster{width:68px;height:98px}.time{font-size:20px}.card-side{grid-column:2;align-items:flex-start}.card-actions{justify-content:flex-start}.movie-title{font-size:19px}.principles{padding:20px 14px}.principle-grid{grid-template-columns:1fr}.list-heading h1{font-size:44px}}
-.account-form{margin-top:24px} #account button{margin-top:12px}</style></head><body>
+.account-form{margin-top:24px} #account button{margin-top:12px}
+#site-account{max-width:min(32ch,75vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#account-identity{overflow-wrap:anywhere}</style></head><body>
 <main class="wrap" id="account" data-url="https://jzimxuridvgsbozhjwif.supabase.co" data-key="sb_publishable_wh3iSoSygLpdJguuWq0ROw_RHj8AUv5">
 <div class="top"><div class="brand">ECHO CINEMA</div><nav class="site-nav" aria-label="站点导航">
 <a href="../">首页</a><a href="../screening/">排片</a><a href="../movies/">电影</a><a href="../cinemas/">影院</a>
-<a class="active" href="./" aria-current="page">登录 / 账号</a></nav></div>
+<a id="site-account" class="active" href="./" aria-current="page">登录</a></nav></div>
 <h1>Echo 账号</h1><p class="muted">用受邀邮箱登录。在同一浏览器中，电影投稿和审核共用这个账号。</p>
 <p id="account-status" role="status">正在检查登录状态…</p>
 <form id="account-login" class="wizard account-form" hidden>
@@ -32,4 +34,4 @@ h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,68px);font-weight:400;marg
   <button id="account-logout" class="ui-button" type="button">退出登录</button>
 </div>
 <noscript>登录需要启用 JavaScript。</noscript>
-</main><script type="module" src="./account.js?v=1"></script></body></html>
+</main><script type="module" src="./account.js?v=2"></script></body></html>

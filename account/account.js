@@ -1,20 +1,28 @@
 const $ = (id) => document.getElementById(id);
 const status = $('account-status');
+const account = $('account');
+const nav = $('site-account');
 
 async function start() {
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3/+esm');
-  const { url, key } = $('account').dataset;
+  const { url, key } = (account ?? nav).dataset;
   const client = createClient(url, key);
   const login = $('account-login');
   const logout = $('account-logout');
 
   client.auth.onAuthStateChange((event, session) => {
     const user = session?.user;
+    const identity = user?.email || '已登录';
+    nav.textContent = user ? identity : '登录';
+    nav.title = user ? `当前账号：${identity}` : '';
+    if (!account) return;
     login.hidden = Boolean(user);
     $('account-session').hidden = !user;
-    $('account-identity').textContent = user?.email ?? '';
+    $('account-identity').textContent = user ? identity : '';
     status.textContent = user ? '已登录。' : '';
   });
+
+  if (!account) return;
 
   login.onsubmit = async (event) => {
     event.preventDefault();
@@ -50,4 +58,4 @@ async function start() {
   };
 }
 
-start().catch(() => { status.textContent = '暂时无法连接登录服务，请刷新重试。'; });
+start().catch(() => { if (status) status.textContent = '暂时无法连接登录服务，请刷新重试。'; });
