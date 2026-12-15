@@ -2,6 +2,16 @@ const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3/+esm';
 const PAGE_SIZE = 50;
 const $ = (id) => document.getElementById(id);
 const cloud = $('movie-cloud');
+const contribute = $('movie-contribute');
+const addMovie = $('cloud-add-movie');
+
+addMovie.onclick = (event) => {
+  event.preventDefault();
+  contribute.open = true;
+  contribute.scrollIntoView({ block: 'nearest' });
+  const form = [$('movie-submit'), $('movie-login')].find((item) => !item.hidden);
+  form?.querySelector('input').focus({ preventScroll: true });
+};
 
 function tmdbId(value) {
   const match = /^https:\/\/(?:www\.)?themoviedb\.org\/movie\/([1-9]\d{0,9})(?:-[^/?#]+)?\/?(?:[?#].*)?$/i.exec(value);
@@ -219,7 +229,7 @@ async function start() {
     submitStatus.textContent = '';
     login.hidden = Boolean(userId);
     logout.hidden = submit.hidden = !userId;
-    if (userId) $('movie-contribute').open = true;
+    if (userId || location.hash === '#movie-contribute') contribute.open = true;
     authStatus.textContent = userId ? '已登录' : '';
     if (!userId) return;
     setTimeout(async () => {
@@ -239,6 +249,6 @@ async function start() {
 }
 
 start().catch(() => {
-  $('movie-contribute').open = true;
+  contribute.open = true;
   $('movie-auth-status').textContent = '投稿服务暂时无法连接，原有电影仍可浏览。';
 });
