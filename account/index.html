@@ -15,16 +15,28 @@ h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,68px);font-weight:400;marg
 .list-heading{display:flex;align-items:center;justify-content:space-between;gap:18px}.list-heading h1{margin-bottom:8px}.list-heading h2{margin:4px 0 6px}.list-heading>.ui-button{flex:0 0 auto}
 @media(max-width:650px){.wrap{padding:22px 12px 48px}.top{gap:7px}.top>.brand{flex:0 0 auto;font-size:11px}.site-nav{display:grid;grid-template-columns:repeat(3,46px) 32px;width:182px;flex:0 0 182px;gap:4px;margin-left:auto}.site-nav a{padding:6px 0;text-align:center}.site-nav a.account-icon,.site-nav a.account-icon.active{width:32px;height:32px;padding:5px}.account-icon svg{width:21px;height:21px}.card{grid-template-columns:68px 1fr}.poster{width:68px;height:98px}.time{font-size:20px}.card-side{grid-column:2;align-items:flex-start}.card-actions{justify-content:flex-start}.movie-title{font-size:19px}.principles{padding:20px 14px}.principle-grid{grid-template-columns:1fr}.list-heading h1{font-size:44px}}
 .account-form{margin-top:24px} #account button{margin-top:12px}
-#account-identity{overflow-wrap:anywhere}</style></head><body>
+#account-identity{overflow-wrap:anywhere}.account-mode{display:flex;gap:8px;margin-top:24px}
+.account-mode .active{border-color:var(--lime);color:var(--lime)}</style></head><body>
 <main class="wrap" id="account" data-url="https://jzimxuridvgsbozhjwif.supabase.co" data-key="sb_publishable_wh3iSoSygLpdJguuWq0ROw_RHj8AUv5">
 <div class="top"><a class="brand" href="../">ECHO CINEMA</a><nav class="site-nav" aria-label="站点导航">
 <a href="../screening/">排片</a><a href="../movie/">电影</a><a href="../cinema/">影院</a>
 <a id="site-account" class="account-icon active" href="./" aria-current="page" aria-label="账号" title="账号"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></svg></a></nav></div>
-<h1>Echo 账号</h1><p class="muted">用邮箱验证码继续，无需区分登录或注册。</p>
+<h1>Echo 账号</h1><p class="muted">注册需要验证邮箱，并设置唯一用户 ID 和显示名称。</p>
 <p id="account-status" role="status">正在检查登录状态…</p>
+<div id="account-mode" class="account-mode" hidden>
+  <button id="account-register-mode" class="ui-button active" type="button">注册</button>
+  <button id="account-login-mode" class="ui-button" type="button">登录</button>
+</div>
 <form id="account-login" class="wizard account-form" hidden>
   <label for="account-email">邮箱</label>
   <input id="account-email" name="email" type="email" autocomplete="email" required>
+  <div id="account-registration-fields">
+    <label for="account-username">用户 ID</label>
+    <input id="account-username" name="username" type="text" minlength="3" maxlength="40" pattern="[a-z0-9_]{3,40}" autocomplete="username" required>
+    <p class="hint">3–40 位小写字母、数字或下划线，注册后不可修改。</p>
+    <label for="account-display-name">显示名称</label>
+    <input id="account-display-name" name="display_name" type="text" maxlength="60" required>
+  </div>
   <div id="account-code-step" hidden>
     <label for="account-code">邮箱验证码</label>
     <input id="account-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required disabled>
@@ -37,8 +49,8 @@ h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,68px);font-weight:400;marg
   <form id="account-profile" class="wizard account-form">
     <fieldset id="profile-fields" style="border:0;margin:0;padding:0;min-width:0" disabled>
       <label for="profile-username">用户 ID</label>
-      <input id="profile-username" name="username" type="text" readonly aria-describedby="profile-username-help">
-      <p class="hint" id="profile-username-help">用户 ID 不可修改。</p>
+      <input id="profile-username" name="username" type="text" minlength="3" maxlength="40" pattern="[a-z0-9_]{3,40}" aria-describedby="profile-username-help">
+      <p class="hint" id="profile-username-help">完成注册后，用户 ID 不可修改。</p>
       <label for="profile-display-name">显示名称（必填）</label>
       <input id="profile-display-name" name="display_name" type="text" maxlength="60" required>
       <button class="ui-button primary" type="submit">保存资料</button>
@@ -54,4 +66,4 @@ h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,68px);font-weight:400;marg
   <button id="account-logout" class="ui-button" type="button">退出登录</button>
 </div>
 <noscript>登录需要启用 JavaScript。</noscript>
-</main><script type="module" src="./account.js?v=11"></script></body></html>
+</main><script type="module" src="./account.js?v=12"></script></body></html>
