@@ -19,17 +19,22 @@ h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,68px);font-weight:400;marg
 #account-identity{overflow-wrap:anywhere}</style><style>.site-nav a.account-icon,.detail-nav a.account-icon{box-sizing:border-box;display:grid;place-items:center;width:38px;height:38px;padding:7px;border:0;border-radius:50%}.account-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.site-nav a.account-icon.signed-in,.detail-nav a.account-icon.signed-in,.site-nav a.account-icon:hover{color:#dafa83}.account-icon:focus-visible{outline:2px solid #dafa83;outline-offset:2px}a.brand{text-decoration:none}.detail-nav{align-items:center}@media(max-width:700px){.detail-nav{position:static;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}}@media(max-width:450px){.top{flex-wrap:wrap}.site-nav{justify-content:flex-end}.site-nav a:not(.account-icon),.detail-nav a:not(.account-icon){padding-inline:8px}}</style></head><body>
 <main class="wrap" id="account" data-url="https://jzimxuridvgsbozhjwif.supabase.co" data-key="sb_publishable_wh3iSoSygLpdJguuWq0ROw_RHj8AUv5">
 <div class="top"><a class="brand" href="../">ECHO CINEMA</a><nav class="site-nav" aria-label="站点导航"><a href="../screening/">排片</a><a href="../movies/">电影</a><a href="../cinemas/">影院</a><a id="site-account" class="account-icon active" href="./" aria-current="page" aria-label="登录 / 账号" title="登录 / 账号"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1.5a7 5 0 0 1 14 0V20"/></svg></a></nav></div>
-<h1>Echo 账号</h1><p class="muted">新用户验证邮箱后即可注册；已有账号用同一入口登录。</p>
+<h1>Echo 账号</h1><p class="muted">用邮箱验证码继续，无需区分登录或注册。</p>
 <p id="account-status" role="status">正在检查登录状态…</p>
 <form id="account-login" class="wizard account-form" hidden>
   <label for="account-email">邮箱</label>
   <input id="account-email" name="email" type="email" autocomplete="email" required>
-  <p class="hint">打开邮件里的链接，即可完成注册或登录。</p>
-  <button class="ui-button primary" type="submit">发送邮箱验证链接</button>
+  <div id="account-code-step" hidden>
+    <label for="account-code">邮箱验证码</label>
+    <input id="account-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required disabled>
+    <button id="account-change-email" class="ui-button" type="button">更换邮箱</button>
+    <button id="account-resend" class="ui-button" type="button">重新发送</button>
+  </div>
+  <button class="ui-button primary" type="submit">发送验证码</button>
 </form>
 <div id="account-session" hidden><p id="account-identity"></p>
   <a href="../movies/" class="ui-button primary">前往电影页</a>
   <button id="account-logout" class="ui-button" type="button">退出登录</button>
 </div>
 <noscript>登录需要启用 JavaScript。</noscript>
-</main><script type="module" src="./account.js?v=7"></script></body></html>
+</main><script type="module" src="./account-otp.js?v=8"></script></body></html>
