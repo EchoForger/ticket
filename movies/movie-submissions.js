@@ -6,11 +6,11 @@ const contribute = $('movie-contribute');
 const addMovie = $('cloud-add-movie');
 
 addMovie.onclick = (event) => {
+  if ($('movie-submit').hidden) return;
   event.preventDefault();
   contribute.open = true;
   contribute.scrollIntoView({ block: 'nearest' });
-  const form = [$('movie-submit'), $('movie-login')].find((item) => !item.hidden);
-  form?.querySelector('input').focus({ preventScroll: true });
+  $('movie-submit').querySelector('input').focus({ preventScroll: true });
 };
 
 function tmdbId(value) {
@@ -68,8 +68,6 @@ async function start() {
     if (error) throw error;
     return data;
   };
-  const login = $('movie-login');
-  const logout = $('movie-logout');
   const submit = $('movie-submit');
   const authStatus = $('movie-auth-status');
   const submitStatus = $('movie-submit-status');
@@ -167,22 +165,6 @@ async function start() {
   reviewMore.onclick = () => loadPending(false);
   reviewRefresh.onclick = () => loadPending(true);
 
-  login.onsubmit = (event) => {
-    event.preventDefault();
-    return withButtons([login.querySelector('button')], authStatus, async () => {
-      const redirect = new URL('./', location.href);
-      const { error } = await client.auth.signInWithOtp({
-        email: login.elements.email.value.trim(),
-        options: { shouldCreateUser: false, emailRedirectTo: redirect.href },
-      });
-      if (error) throw { userMessage: '未能发送链接，请确认邮箱已受邀，稍后重试。' };
-      authStatus.textContent = '登录链接已发送，请检查邮件。';
-    });
-  };
-  logout.onclick = () => withButtons([logout], authStatus, async () => {
-    const { error } = await client.auth.signOut({ scope: 'local' });
-    if (error) throw error;
-  });
   submit.onsubmit = (event) => {
     event.preventDefault();
     return withButtons([submit.querySelector('button')], submitStatus, async () => {
@@ -227,9 +209,9 @@ async function start() {
     reviewStatus.textContent = '';
     submit.reset();
     submitStatus.textContent = '';
-    login.hidden = Boolean(userId);
-    logout.hidden = submit.hidden = !userId;
-    if (userId || location.hash === '#movie-contribute') contribute.open = true;
+    contribute.hidden = submit.hidden = !userId;
+    contribute.open = Boolean(userId);
+    addMovie.setAttribute('href', userId ? '#movie-contribute' : '../account/');
     authStatus.textContent = userId ? '已登录' : '';
     if (!userId) return;
     setTimeout(async () => {
@@ -249,6 +231,5 @@ async function start() {
 }
 
 start().catch(() => {
-  contribute.open = true;
-  $('movie-auth-status').textContent = '投稿服务暂时无法连接，原有电影仍可浏览。';
+  $('movie-catalogue-status').textContent = '投稿服务暂时无法连接，原有电影仍可浏览。';
 });

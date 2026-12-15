@@ -1,0 +1,53 @@
+const $ = (id) => document.getElementById(id);
+const status = $('account-status');
+
+async function start() {
+  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3/+esm');
+  const { url, key } = $('account').dataset;
+  const client = createClient(url, key);
+  const login = $('account-login');
+  const logout = $('account-logout');
+
+  client.auth.onAuthStateChange((event, session) => {
+    const user = session?.user;
+    login.hidden = Boolean(user);
+    $('account-session').hidden = !user;
+    $('account-identity').textContent = user?.email ?? '';
+    status.textContent = user ? '已登录。' : '';
+  });
+
+  login.onsubmit = async (event) => {
+    event.preventDefault();
+    const button = login.querySelector('button');
+    button.disabled = true;
+    status.textContent = '正在发送…';
+    try {
+      const { error } = await client.auth.signInWithOtp({
+        email: login.elements.email.value.trim(),
+        options: { shouldCreateUser: false, emailRedirectTo: new URL('../movies/', location.href).href },
+      });
+      if (error) throw error;
+      status.textContent = '登录链接已发送，请在同一浏览器里打开邮件链接。';
+    } catch {
+      status.textContent = '未能发送登录链接，请确认邮箱已受邀，稍后重试。';
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  logout.onclick = async () => {
+    logout.disabled = true;
+    try {
+      const { error } = await client.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+      login.reset();
+      status.textContent = '已退出登录。';
+    } catch {
+      status.textContent = '未能退出登录，请稍后重试。';
+    } finally {
+      logout.disabled = false;
+    }
+  };
+}
+
+start().catch(() => { status.textContent = '暂时无法连接登录服务，请刷新重试。'; });
