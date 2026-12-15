@@ -32,9 +32,20 @@ h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,68px);font-weight:400;marg
   </div>
   <button class="ui-button primary" type="submit">发送验证码</button>
 </form>
-<div id="account-session" hidden><p id="account-identity"></p>
+<div id="account-session" hidden><h2>个人中心</h2><p id="account-identity"></p>
+  <form id="account-profile" class="wizard account-form">
+    <fieldset id="profile-fields" style="border:0;margin:0;padding:0;min-width:0" disabled>
+      <label for="profile-username">用户 ID</label>
+      <input id="profile-username" name="username" type="text" autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9_]{3,40}" minlength="3" maxlength="40" required>
+      <p class="hint">3–40 个英文字母、数字或下划线；不区分大小写，不能与其他账号重复。</p>
+      <label for="profile-display-name">显示名称（可留空）</label>
+      <input id="profile-display-name" name="display_name" type="text" maxlength="60">
+      <button class="ui-button primary" type="submit">保存资料</button>
+    </fieldset>
+    <p id="profile-status" role="status"></p>
+  </form>
   <a href="../movies/" class="ui-button primary">前往电影页</a>
   <button id="account-logout" class="ui-button" type="button">退出登录</button>
 </div>
 <noscript>登录需要启用 JavaScript。</noscript>
-</main><script type="module" src="./account-otp.js?v=8"></script></body></html>
+</main><script type="module" src="./account-profile.js?v=9"></script></body></html>
