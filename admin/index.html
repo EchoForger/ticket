@@ -18,10 +18,8 @@ h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,68px);font-weight:400;marg
 .review-card{padding:16px;margin:10px 0;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
 .review-card p{white-space:pre-wrap} .review-card .poster{float:left;margin:0 14px 8px 0}
 .review-card::after{content:"";display:block;clear:both} #admin-identity{overflow-wrap:anywhere}
-</style></head><body><main class="wrap" id="cloud-admin" data-url="https://jzimxuridvgsbozhjwif.supabase.co" data-key="sb_publishable_wh3iSoSygLpdJguuWq0ROw_RHj8AUv5">
-<div class="top"><div class="brand">ECHO CINEMA · ADMIN</div><nav class="site-nav" aria-label="站点导航">
-<a href="../">首页</a><a href="../screening/">排片</a><a href="../movies/">电影</a><a href="../cinemas/">影院</a>
-<a href="../account/">账号</a><a class="active" href="./" aria-current="page">管理</a></nav></div>
+</style><style>.site-nav a.account-icon,.detail-nav a.account-icon{box-sizing:border-box;display:grid;place-items:center;width:38px;height:38px;padding:7px;border:0;border-radius:50%}.account-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.site-nav a.account-icon.signed-in,.detail-nav a.account-icon.signed-in,.site-nav a.account-icon:hover{color:#dafa83}.account-icon:focus-visible{outline:2px solid #dafa83;outline-offset:2px}a.brand{text-decoration:none}.detail-nav{align-items:center}@media(max-width:700px){.detail-nav{position:static;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}}@media(max-width:450px){.top{flex-wrap:wrap}.site-nav{justify-content:flex-end}.site-nav a:not(.account-icon),.detail-nav a:not(.account-icon){padding-inline:8px}}</style></head><body><main class="wrap" id="cloud-admin" data-url="https://jzimxuridvgsbozhjwif.supabase.co" data-key="sb_publishable_wh3iSoSygLpdJguuWq0ROw_RHj8AUv5">
+<div class="top"><a class="brand" href="../">ECHO CINEMA · ADMIN</a><nav class="site-nav" aria-label="站点导航"><a href="../screening/">排片</a><a href="../movies/">电影</a><a href="../cinemas/">影院</a><a id="site-account" class="account-icon" href="../account/" data-url="https://jzimxuridvgsbozhjwif.supabase.co" data-key="sb_publishable_wh3iSoSygLpdJguuWq0ROw_RHj8AUv5" aria-label="登录 / 账号" title="登录 / 账号"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1.5a7 5 0 0 1 14 0V20"/></svg></a></nav></div>
 <h1>管理后台</h1><p class="muted">账号申请、影片投稿及其他管理员操作统一在这里处理。</p>
 <p id="admin-status" role="status">正在验证管理员权限…</p>
 <div id="admin-content" hidden><p id="admin-identity" class="muted"></p>
@@ -36,4 +34,4 @@ h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,68px);font-weight:400;marg
   <button id="movie-review-more" class="ui-button" type="button" hidden>更多待审核投稿</button>
 </section></div>
 <noscript>管理后台需要启用 JavaScript。</noscript>
-</main><script type="module" src="./admin.js?v=1"></script></body></html>
+</main><script type="module" src="./admin.js?v=1"></script><script type="module" src="../account/account.js?v=6"></script></body></html>

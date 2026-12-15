@@ -3,6 +3,13 @@ const status = $('account-status');
 const account = $('account');
 const nav = $('site-account');
 
+function updateAccountIcon(user) {
+  const label = user ? '账号（已登录）' : '登录 / 账号';
+  nav.title = label;
+  nav.setAttribute('aria-label', label);
+  nav.classList.toggle('signed-in', Boolean(user));
+}
+
 async function start() {
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3/+esm');
   const { url, key } = (account ?? nav).dataset;
@@ -10,10 +17,7 @@ async function start() {
 
   if (!account) {
     client.auth.onAuthStateChange((event, session) => {
-      const user = session?.user;
-      const identity = user?.email || '已登录';
-      nav.textContent = user ? identity : '登录';
-      nav.title = user ? `当前账号：${identity}` : '';
+      updateAccountIcon(session?.user);
     });
     return;
   }
@@ -25,8 +29,7 @@ async function start() {
   client.auth.onAuthStateChange((event, session) => {
     const user = session?.user;
     const identity = user?.email || '已登录';
-    nav.textContent = user ? identity : '登录';
-    nav.title = user ? `当前账号：${identity}` : '';
+    updateAccountIcon(user);
     login.hidden = Boolean(user);
     $('account-session').hidden = !user;
     $('account-identity').textContent = user ? identity : '';
