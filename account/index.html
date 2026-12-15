@@ -36,10 +36,10 @@ h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,68px);font-weight:400;marg
   <form id="account-profile" class="wizard account-form">
     <fieldset id="profile-fields" style="border:0;margin:0;padding:0;min-width:0" disabled>
       <label for="profile-username">用户 ID</label>
-      <input id="profile-username" name="username" type="text" autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9_]{3,40}" minlength="3" maxlength="40" required>
-      <p class="hint">3–40 个英文字母、数字或下划线；不区分大小写，不能与其他账号重复。</p>
-      <label for="profile-display-name">显示名称（可留空）</label>
-      <input id="profile-display-name" name="display_name" type="text" maxlength="60">
+      <input id="profile-username" name="username" type="text" readonly aria-describedby="profile-username-help">
+      <p class="hint" id="profile-username-help">用户 ID 不可修改。</p>
+      <label for="profile-display-name">显示名称（必填）</label>
+      <input id="profile-display-name" name="display_name" type="text" maxlength="60" required>
       <button class="ui-button primary" type="submit">保存资料</button>
     </fieldset>
     <p id="profile-status" role="status"></p>
@@ -48,4 +48,4 @@ h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,68px);font-weight:400;marg
   <button id="account-logout" class="ui-button" type="button">退出登录</button>
 </div>
 <noscript>登录需要启用 JavaScript。</noscript>
-</main><script type="module" src="./account-profile.js?v=9"></script></body></html>
+</main><script type="module" src="./account-profile-v10.js"></script></body></html>
