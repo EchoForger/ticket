@@ -21,6 +21,7 @@ function movies(client) {
         for (const [id, control] of batch) {
           const row = byId.get(id);
           control.mine = row?.mine ?? false;
+          control.watcherCount = row?.usernames.length ?? 0;
           control.label.replaceChildren();
           if (row?.usernames.length) {
             control.label.append('想看：');
@@ -58,7 +59,7 @@ function movies(client) {
       button.type = 'button';
       button.className = 'ui-button';
       button.hidden = true;
-      const control = { card, label, button, mine: false };
+      const control = { card, label, button, mine: false, watcherCount: 0 };
       controls.set(id, control);
       added.push([id, control]);
       box.append(label, button);
@@ -67,8 +68,16 @@ function movies(client) {
         const version = generation;
         button.disabled = true;
         try {
-          await rpc(client, 'echo_set_movie_want', { p_tmdb_id: id, p_want: !control.mine });
-          if (version === generation) await refresh([[id, control]]);
+          const nextWant = !control.mine;
+          await rpc(client, 'echo_set_movie_want', { p_tmdb_id: id, p_want: nextWant });
+          if (version === generation) {
+            await refresh([[id, control]]);
+            if (!nextWant && control.watcherCount === 0) {
+              const cardLink = control.card.closest('a');
+              if (cardLink) cardLink.remove();
+              else location.assign('../movie/');
+            }
+          }
         } catch {
           if (version === generation) label.textContent = '暂时无法更新想看，请重试。';
         } finally {

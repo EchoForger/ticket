@@ -90,7 +90,7 @@ async function start() {
     more.hidden = rows.length < 50;
     status.textContent = list.childElementCount ? '' : '这里暂时还没有内容。';
     if (entity === 'movie') {
-      const { startWatchlist } = await import('../watchlist.js?v=2');
+      const { startWatchlist } = await import('../watchlist.js?v=3');
       startWatchlist(client);
     }
   }
@@ -177,7 +177,7 @@ async function start() {
       detail.replaceChildren(el('h1', '没有找到这个项目'), el('p', '请检查地址中的 ID。', 'muted'));
       document.title = '没有找到 · Echo 电影资料馆';
     } else if (entity === 'movie') {
-      const { startWatchlist } = await import('../watchlist.js?v=2');
+      const { startWatchlist } = await import('../watchlist.js?v=3');
       startWatchlist(client);
     }
     status.textContent = '';

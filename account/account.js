@@ -22,7 +22,7 @@ async function start() {
     return;
   }
 
-  void import('../watchlist.js?v=1').then(({ startWatchlist }) => startWatchlist(client)).catch(() => {
+  void import('../watchlist.js?v=3').then(({ startWatchlist }) => startWatchlist(client)).catch(() => {
     $('my-watchlist-status').textContent = '暂时无法读取片单。';
   });
 
