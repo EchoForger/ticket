@@ -78,23 +78,15 @@ async function start() {
   const submit = submitForm;
   const authStatus = $('movie-auth-status');
   const submitStatus = $('movie-submit-status');
-  const review = $('movie-review');
-  const reviewStatus = $('movie-review-status');
-  const pending = $('movie-pending');
   const approved = $('movie-approved');
   const approvedMore = $('movie-approved-more');
-  const reviewMore = $('movie-review-more');
-  const reviewRefresh = $('movie-review-refresh');
   const catalogueStatus = $('movie-catalogue-status');
   const localIds = new Set(Array.from(document.querySelectorAll('[data-local-tmdb-id]'),
     (card) => Number(card.dataset.localTmdbId)));
   let approvedCursor = 0;
   let approvedLoading = false;
   let approvedRefreshQueued = false;
-  let pendingCursor = 0;
-  let authGeneration = 0;
   let currentUser;
-  let isAdmin = false;
 
   async function loadApproved(reset = false) {
     if (approvedLoading) {
@@ -128,49 +120,7 @@ async function start() {
     }
   }
 
-  function reviewCard(movie, generation) {
-    const card = movieCard(movie);
-    if (localIds.has(movie.tmdb_id)) card.append(element('p', '原有资料库已收录这部电影。', 'hint'));
-    if (movie.note) card.append(element('p', `投稿备注：${movie.note}`));
-    const approve = element('button', '通过并发布', 'ui-button primary');
-    const reject = element('button', '拒绝', 'ui-button danger');
-    const controls = element('div', '', 'local-tools');
-    const status = element('p');
-    status.setAttribute('role', 'status');
-    const decide = (decision) => withButtons([approve, reject], status, async () => {
-      if (generation !== authGeneration || !isAdmin) return;
-      const changed = await rpc('echo_review_movie', { p_id: movie.id, p_approve: decision });
-      if (generation !== authGeneration) return;
-      card.remove();
-      reviewStatus.textContent = changed ? (decision ? '已通过并发布。' : '已拒绝。') : '这条投稿已被处理。';
-      if (decision) await loadApproved(true);
-    });
-    approve.onclick = () => decide(true);
-    reject.onclick = () => decide(false);
-    controls.append(approve, reject);
-    card.append(controls, status);
-    return card;
-  }
-
-  async function loadPending(reset) {
-    const generation = authGeneration;
-    await withButtons([reviewRefresh, reviewMore], reviewStatus, async () => {
-      const rows = await rpc('echo_pending_movies', { p_after: reset ? 0 : pendingCursor });
-      if (generation !== authGeneration || !isAdmin) return;
-      if (reset) {
-        pending.replaceChildren();
-        pendingCursor = 0;
-      }
-      for (const row of rows) pending.append(reviewCard(row, generation));
-      if (rows.length) pendingCursor = rows.at(-1).id;
-      reviewMore.hidden = rows.length < PAGE_SIZE;
-      reviewStatus.textContent = pending.childElementCount ? '' : '暂无待审核投稿。';
-    });
-  }
-
   approvedMore.onclick = () => loadApproved();
-  reviewMore.onclick = () => loadPending(false);
-  reviewRefresh.onclick = () => loadPending(true);
 
   submit.onsubmit = (event) => {
     event.preventDefault();
@@ -205,7 +155,6 @@ async function start() {
       }
       submit.reset();
       submitStatus.textContent = '已提交，管理员审核通过后会显示在电影页。';
-      if (isAdmin) await loadPending(true);
     });
   };
 
@@ -214,11 +163,6 @@ async function start() {
     const userId = session?.user?.id ?? null;
     if (currentUser === userId) return;
     currentUser = userId;
-    const generation = ++authGeneration;
-    isAdmin = false;
-    review.hidden = reviewMore.hidden = true;
-    pending.replaceChildren();
-    reviewStatus.textContent = '';
     submit.reset();
     submitStatus.textContent = '';
     submit.elements.tmdb.disabled = !userId;
@@ -231,19 +175,6 @@ async function start() {
         href: '../account/', textContent: '登录账号', className: 'tag',
       }), '，再提交影片。');
     }
-    if (!userId) return;
-    setTimeout(async () => {
-      if (generation !== authGeneration) return;
-      try {
-        const allowed = await rpc('echo_is_movie_admin');
-        if (generation !== authGeneration || !allowed) return;
-        isAdmin = true;
-        review.hidden = false;
-        await loadPending(true);
-      } catch {
-        if (generation === authGeneration) authStatus.textContent = '已登录，但暂时无法检查审核权限。';
-      }
-    }, 0);
   });
   await loadApproved();
 }
