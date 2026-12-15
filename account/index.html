@@ -16,22 +16,30 @@ h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,68px);font-weight:400;marg
 @media(max-width:650px){.wrap{padding:22px 12px 48px}.card{grid-template-columns:68px 1fr}.poster{width:68px;height:98px}.time{font-size:20px}.card-side{grid-column:2;align-items:flex-start}.card-actions{justify-content:flex-start}.movie-title{font-size:19px}.principles{padding:20px 14px}.principle-grid{grid-template-columns:1fr}.list-heading h1{font-size:44px}}
 .account-form{margin-top:24px} #account button{margin-top:12px}
 #site-account{max-width:min(32ch,75vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#account-identity{overflow-wrap:anywhere}</style></head><body>
+#account-identity{overflow-wrap:anywhere} #account-review{margin-top:36px}
+#account-review-list .review-card{padding:16px;margin:10px 0;border:1px solid var(--line);border-radius:12px}
+#account-review-list .review-card p{margin:5px 0;overflow-wrap:anywhere}</style></head><body>
 <main class="wrap" id="account" data-url="https://jzimxuridvgsbozhjwif.supabase.co" data-key="sb_publishable_wh3iSoSygLpdJguuWq0ROw_RHj8AUv5">
 <div class="top"><div class="brand">ECHO CINEMA</div><nav class="site-nav" aria-label="站点导航">
 <a href="../">首页</a><a href="../screening/">排片</a><a href="../movies/">电影</a><a href="../cinemas/">影院</a>
 <a id="site-account" class="active" href="./" aria-current="page">登录</a></nav></div>
-<h1>Echo 账号</h1><p class="muted">用受邀邮箱登录。在同一浏览器中，电影投稿和审核共用这个账号。</p>
+<h1>Echo 账号</h1><p class="muted">已有账号可直接登录；任何邮箱都可以申请注册，由管理员审核。</p>
 <p id="account-status" role="status">正在检查登录状态…</p>
 <form id="account-login" class="wizard account-form" hidden>
   <label for="account-email">邮箱</label>
   <input id="account-email" name="email" type="email" autocomplete="email" required>
-  <p class="hint">登录链接将发到你的邮箱，打开后回到电影页。</p>
-  <button class="ui-button primary" type="submit">发送登录链接</button>
+  <p class="hint">已批准账号可接收登录链接；新用户申请通过后会收到邀请邮件。</p>
+  <div class="wizard-actions"><button class="ui-button primary" type="submit">发送登录链接</button>
+  <button id="account-request" class="ui-button" type="button">申请注册</button></div>
 </form>
 <div id="account-session" hidden><p id="account-identity"></p>
   <a href="../movies/" class="ui-button primary">前往电影页</a>
   <button id="account-logout" class="ui-button" type="button">退出登录</button>
 </div>
+<section id="account-review" hidden><h2>账号申请审核</h2>
+  <button id="account-review-refresh" class="ui-button" type="button">刷新待审核</button>
+  <p id="account-review-status" role="status"></p><div id="account-review-list"></div>
+  <button id="account-review-more" class="ui-button" type="button" hidden>更多申请</button>
+</section>
 <noscript>登录需要启用 JavaScript。</noscript>
-</main><script type="module" src="./account.js?v=2"></script></body></html>
+</main><script type="module" src="./account.js?v=3"></script></body></html>
