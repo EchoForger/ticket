@@ -5,22 +5,29 @@ const cloud = $('movie-cloud');
 const contribute = $('movie-contribute');
 const addMovie = $('cloud-add-movie');
 
-addMovie.onclick = (event) => {
-  if ($('movie-submit').hidden) return;
-  event.preventDefault();
-  contribute.open = true;
-  contribute.scrollIntoView({ block: 'nearest' });
-  $('movie-submit').querySelector('input').focus({ preventScroll: true });
+const submitForm = $('movie-submit');
+const tmdbInput = $('cloud-tmdb');
+
+function closeWizard() {
+  contribute.hidden = true;
+}
+
+addMovie.onclick = () => {
+  contribute.hidden = false;
+  if (!tmdbInput.disabled) tmdbInput.focus();
 };
+contribute.querySelector('[data-close]').onclick = closeWizard;
+contribute.onclick = (event) => {
+  if (event.target === contribute) closeWizard();
+};
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !contribute.hidden) closeWizard();
+});
 
 function tmdbId(value) {
   const match = /^https:\/\/(?:www\.)?themoviedb\.org\/movie\/([1-9]\d{0,9})(?:-[^/?#]+)?\/?(?:[?#].*)?$/i.exec(value);
   const id = Number(match?.[1]);
   return id <= 2147483647 ? id : null;
-}
-
-function posterPath(value) {
-  return /^https:\/\/image\.tmdb\.org\/t\/p\/(?:original|w\d+)(\/[A-Za-z0-9_-]{1,100}\.(?:jpg|jpeg|png|webp))$/.exec(value)?.[1];
 }
 
 function element(tag, text, className) {
@@ -68,7 +75,7 @@ async function start() {
     if (error) throw error;
     return data;
   };
-  const submit = $('movie-submit');
+  const submit = submitForm;
   const authStatus = $('movie-auth-status');
   const submitStatus = $('movie-submit-status');
   const review = $('movie-review');
@@ -167,29 +174,34 @@ async function start() {
 
   submit.onsubmit = (event) => {
     event.preventDefault();
-    return withButtons([submit.querySelector('button')], submitStatus, async () => {
-      const form = new FormData(submit);
-      const id = tmdbId(form.get('tmdb').trim());
-      const title = form.get('title').trim();
-      const poster = form.get('poster').trim();
-      const path = posterPath(poster);
-      if (!id || !title || (poster && !path)) {
-        submitStatus.textContent = '请填写有效的 TMDB 电影链接和片名，海报须为 TMDB 图片直链。';
+    return withButtons([submit.querySelector('[type="submit"]')], submitStatus, async () => {
+      const url = submit.elements.tmdb.value.trim();
+      const id = tmdbId(url);
+      if (!id) {
+        submitStatus.textContent = '请填写有效的 TMDB 电影链接。';
         return;
       }
       if (localIds.has(id)) {
         submitStatus.textContent = '原有资料库已收录这部电影。';
         return;
       }
-      try {
-        await rpc('echo_submit_movie', {
-          p_tmdb_id: id, p_title: title, p_release_year: Number(form.get('year')) || null,
-          p_overview: form.get('overview'), p_poster_path: path ?? null, p_note: form.get('note'),
-        });
-      } catch (error) {
-        if (error.code === '23505') throw { userMessage: '这部电影已在审核中或已发布。' };
-        if (error.code === 'PT429') throw { userMessage: '本小时投稿已达上限，请稍后再试。' };
-        throw error;
+      submitStatus.textContent = '正在获取 TMDB 资料…';
+      const { data: { session }, error: sessionError } = await client.auth.getSession();
+      if (sessionError || !session) throw { userMessage: '登录已失效，请到账号页重新登录。' };
+      const { error } = await client.functions.invoke('submit-movie', {
+        body: { tmdb_url: url }, headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      if (error) {
+        const body = await error.context?.json?.().catch(() => null);
+        const messages = {
+          INVALID_URL: '请填写有效的 TMDB 电影链接。',
+          LOGIN_REQUIRED: '登录已失效，请到账号页重新登录。',
+          NOT_FOUND: 'TMDB 中找不到这部影片，请检查链接。',
+          DUPLICATE: '这部电影已在审核中或已发布。',
+          QUOTA: '本小时投稿次数已达上限，请稍后再试。',
+          TMDB_UNAVAILABLE: 'TMDB 暂时无法返回影片资料，请稍后重试。',
+        };
+        throw { userMessage: messages[body?.code] ?? '暂时无法自动获取并保存影片，请稍后重试。' };
       }
       submit.reset();
       submitStatus.textContent = '已提交，管理员审核通过后会显示在电影页。';
@@ -209,10 +221,16 @@ async function start() {
     reviewStatus.textContent = '';
     submit.reset();
     submitStatus.textContent = '';
-    contribute.hidden = submit.hidden = !userId;
-    contribute.open = Boolean(userId);
-    addMovie.setAttribute('href', userId ? '#movie-contribute' : '../account/');
-    authStatus.textContent = userId ? '已登录' : '';
+    submit.elements.tmdb.disabled = !userId;
+    submit.querySelector('[type="submit"]').disabled = !userId;
+    authStatus.replaceChildren();
+    if (userId) {
+      authStatus.textContent = '已登录';
+    } else {
+      authStatus.append('请先', Object.assign(document.createElement('a'), {
+        href: '../account/', textContent: '登录账号', className: 'tag',
+      }), '，再提交影片。');
+    }
     if (!userId) return;
     setTimeout(async () => {
       if (generation !== authGeneration) return;
