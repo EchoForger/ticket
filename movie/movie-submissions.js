@@ -178,7 +178,7 @@ async function start() {
       }), '，再提交影片。');
     }
   });
-  await loadApproved();
+  if (cloud.dataset.catalogManaged !== 'true') await loadApproved();
 }
 
 start().catch(() => {

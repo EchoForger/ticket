@@ -21,7 +21,17 @@ function movies(client) {
         for (const [id, control] of batch) {
           const row = byId.get(id);
           control.mine = row?.mine ?? false;
-          control.label.textContent = row?.usernames.length ? `想看：${row.usernames.join('、')}` : row ? '暂无人标记想看' : '';
+          control.label.replaceChildren();
+          if (row?.usernames.length) {
+            control.label.append('想看：');
+            row.usernames.forEach((username, index) => {
+              if (index) control.label.append('、');
+              const link = document.createElement('a');
+              link.href = `../user/?id=${encodeURIComponent(username)}`;
+              link.textContent = username;
+              control.label.append(link);
+            });
+          } else control.label.textContent = row ? '暂无人标记想看' : '';
           control.button.hidden = !row || !signedIn;
           control.button.textContent = control.mine ? '取消想看' : '想看';
           control.button.setAttribute('aria-pressed', String(control.mine));
@@ -75,7 +85,7 @@ function movies(client) {
     for (const { button } of controls.values()) button.hidden = true;
     setTimeout(() => refresh([...controls]), 0);
   });
-  const approved = document.getElementById('movie-approved');
+  const approved = document.getElementById('movie-approved') ?? document.getElementById('entity-list');
   if (approved) new MutationObserver(scan).observe(approved, { childList: true });
   scan();
 }
@@ -95,7 +105,7 @@ function account(client) {
       for (const row of rows) {
         const item = document.createElement('li');
         const link = document.createElement('a');
-        link.href = `https://www.themoviedb.org/movie/${Number(row.tmdb_id)}`;
+        link.href = `../movie/?id=${Number(row.tmdb_id)}`;
         link.textContent = row.title;
         item.append(link);
         items.append(item);
