@@ -48,15 +48,10 @@ async function start() {
   const status = $('admin-status');
   const content = $('admin-content');
   const identity = $('admin-identity');
-  const accountStatus = $('account-review-status');
-  const accountList = $('account-review-list');
-  const accountRefresh = $('account-review-refresh');
-  const accountMore = $('account-review-more');
   const movieStatus = $('movie-review-status');
   const movieList = $('movie-pending');
   const movieRefresh = $('movie-review-refresh');
   const movieMore = $('movie-review-more');
-  let accountCursor = 0;
   let movieCursor = 0;
   let authGeneration = 0;
   let currentUser;
@@ -67,67 +62,6 @@ async function start() {
     if (error) throw error;
     return data;
   };
-
-  async function accountDecision(item, approve, buttons, card, message) {
-    buttons.forEach((button) => { button.disabled = true; });
-    message.textContent = approve ? '正在批准并发送邀请邮件…' : '正在拒绝…';
-    try {
-      const { data: { session }, error: sessionError } = await client.auth.getSession();
-      if (sessionError || !session) throw { userMessage: '登录已失效，请重新登录。' };
-      const { error } = await client.functions.invoke('review-account', {
-        body: { id: item.id, approve },
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      });
-      if (error) {
-        const body = await error.context?.json?.().catch(() => null);
-        const messages = {
-          ADMIN_REQUIRED: '当前账号没有审核权限。',
-          ALREADY_REVIEWED: '这条申请已被其他管理员处理。',
-          EMAIL_UNAVAILABLE: '邀请邮件发送失败，请检查 SMTP 后重试。',
-        };
-        throw { userMessage: messages[body?.code] ?? '审核失败，请稍后重试。' };
-      }
-      card.remove();
-      accountStatus.textContent = approve ? '已批准，邀请邮件已发送。' : '已拒绝。';
-      if (!accountList.childElementCount) accountStatus.textContent += ' 暂无待审核申请。';
-    } catch (error) {
-      message.textContent = error.userMessage ?? '审核失败，请稍后重试。';
-      buttons.forEach((button) => { button.disabled = false; });
-    }
-  }
-
-  function accountCard(item) {
-    const card = element('article', '', 'review-card');
-    card.append(element('h3', item.email));
-    card.append(element('p', `申请时间：${new Date(item.requested_at).toLocaleString('zh-CN')}`, 'muted'));
-    const approve = element('button', '批准并发送邀请', 'ui-button primary');
-    const reject = element('button', '拒绝', 'ui-button danger');
-    const actions = element('div', '', 'local-tools');
-    const message = element('p');
-    message.setAttribute('role', 'status');
-    const buttons = [approve, reject];
-    approve.onclick = () => accountDecision(item, true, buttons, card, message);
-    reject.onclick = () => accountDecision(item, false, buttons, card, message);
-    actions.append(approve, reject);
-    card.append(actions, message);
-    return card;
-  }
-
-  async function loadAccounts(reset = false) {
-    const generation = authGeneration;
-    await withButtons([accountRefresh, accountMore], accountStatus, async () => {
-      const rows = await rpc('echo_pending_accounts', { p_after: reset ? 0 : accountCursor });
-      if (generation !== authGeneration || !isAdmin) return;
-      if (reset) {
-        accountList.replaceChildren();
-        accountCursor = 0;
-      }
-      rows.forEach((item) => accountList.append(accountCard(item)));
-      if (rows.length) accountCursor = rows.at(-1).id;
-      accountMore.hidden = rows.length < PAGE_SIZE;
-      accountStatus.textContent = accountList.childElementCount ? '' : '暂无待审核申请。';
-    });
-  }
 
   function pendingMovieCard(movie, generation) {
     const card = movieCard(movie);
@@ -170,8 +104,6 @@ async function start() {
     });
   }
 
-  accountRefresh.onclick = () => loadAccounts(true);
-  accountMore.onclick = () => loadAccounts(false);
   movieRefresh.onclick = () => loadMovies(true);
   movieMore.onclick = () => loadMovies(false);
 
@@ -183,9 +115,8 @@ async function start() {
     const generation = ++authGeneration;
     isAdmin = false;
     content.hidden = true;
-    accountList.replaceChildren();
     movieList.replaceChildren();
-    accountMore.hidden = movieMore.hidden = true;
+    movieMore.hidden = true;
     if (!user) {
       status.replaceChildren('请先', Object.assign(document.createElement('a'), {
         href: '../account/', textContent: '登录管理员账号', className: 'tag',
@@ -205,7 +136,7 @@ async function start() {
         identity.textContent = `当前管理员：${user.email || user.id}`;
         status.textContent = '';
         content.hidden = false;
-        await Promise.all([loadAccounts(true), loadMovies(true)]);
+        await loadMovies(true);
       } catch {
         if (generation === authGeneration) status.textContent = '暂时无法验证管理员权限，请刷新重试。';
       }
